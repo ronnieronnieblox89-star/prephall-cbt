@@ -16,14 +16,14 @@ function home(msg){
   <div class="card mute">Exam keys: A, B, C, D answer · N next · P previous · R reverse (clear) answer · S submit.</div>
   ${hist.length?`<div class="card"><h2>Your recent scores</h2>${hist.map(h=>`<p>${esc(h.d)}: <b>${h.score}/${h.max}</b> <span class="mute">${esc(h.subs)}</span></p>`).join('')}</div>`:''}`;
 }
-const size=s=>Math.min(BANK[s].length+HARD[s].length,s===ENG?60:40);
+const size=s=>Math.min(BANK[s].length+HARD[s].length+VHARD[s].length,s===ENG?60:40);
 function draw(s){
-  const all=[...BANK[s],...HARD[s]],plain=b=>shuffle(b.filter(q=>!q[6]));
+  const plain=a=>shuffle(a.filter(q=>!q[6]));
   let top=[];
-  if(s===ENG){const g={};all.filter(q=>q[6]).forEach(q=>(g[q[6]]=g[q[6]]||[]).push(q));
+  if(s===ENG){const g={};[...BANK[s],...HARD[s]].filter(q=>q[6]).forEach(q=>(g[q[6]]=g[q[6]]||[]).push(q));
     const sets=Object.values(g);[5,10].forEach(n=>top.push(...shuffle(sets.filter(x=>x.length===n))[0]||[]));}
-  const need=size(s)-top.length,h=plain(HARD[s]).slice(0,Math.round(need*.7)),e=plain(BANK[s]).slice(0,need-h.length);
-  return [...top,...shuffle([...h,...e])];
+  const pool=[...plain(VHARD[s]),...plain(HARD[s]),...plain(BANK[s])];
+  return [...top,...shuffle(pool.slice(0,size(s)-top.length))];
 }
 function start(){
   const subs=[...app.querySelectorAll('[name=sub]:checked')].map(x=>x.value),info=document.getElementById('info');
